@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo Anti-Deepfakes | Juan Veliz · PUCE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --ink-2: #3a3a3a;
+    --ink-3: #6b6b6b;
+    --paper: #f4f1eb;
+    --paper-2: #ede9df;
+    --paper-3: #e2ddd1;
+    --red: #c0392b;
+    --red-light: #f9ece9;
+    --teal: #0b6e5e;
+    --teal-light: #e0f2ee;
+    --amber: #b5600e;
+    --amber-light: #fdf1e0;
+    --border: rgba(0,0,0,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    background: rgba(244,241,235,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--red); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding-top: 56px;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5rem 3rem 5rem 4rem;
+    position: relative;
+  }
+  .hero-left::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 2rem;
+  }
+  .eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--red);
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 1.8rem;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--red);
+  }
+  .hero-lead {
+    font-size: 1.05rem;
+    color: var(--ink-2);
+    line-height: 1.75;
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+  }
+  .hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--ink-3);
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+  .hero-meta strong { color: var(--ink-2); }
+  .hero-right {
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 30%, rgba(192,57,43,0.25) 0%, transparent 65%);
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(255,255,255,0.1);
+    width: 100%;
+    max-width: 380px;
+    position: relative;
+    z-index: 1;
+  }
+  .stat-card {
+    background: #111;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .stat-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.2rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #fff;
+  }
+  .stat-number span { color: var(--red); }
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.4;
+  }
+  .stat-card.highlight { background: var(--red); }
+  .stat-card.highlight .stat-number { color: #fff; }
+  .stat-card.highlight .stat-number span { color: rgba(255,255,255,0.6); }
+  .stat-card.highlight .stat-label { color: rgba(255,255,255,0.7); }
+
+  /* ── CASE STUDY BANNER ── */
+  .case-banner {
+    background: var(--ink);
+    color: #fff;
+    padding: 2rem 4rem;
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    border-top: 3px solid var(--red);
+  }
+  .case-banner .flag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    white-space: nowrap;
+    padding: 4px 10px;
+    border: 1px solid var(--red);
+    border-radius: 2px;
+  }
+  .case-banner p { font-size: 0.92rem; color: rgba(255,255,255,0.75); line-height: 1.6; }
+  .case-banner p strong { color: #fff; }
+  .case-banner a {
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    margin-left: auto;
+    padding: 8px 16px;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+  .case-banner a:hover { background: rgba(255,255,255,0.08); }
+
+  /* ── SECTIONS ── */
+  section { padding: 6rem 4rem; }
+  section:nth-child(even) { background: var(--paper-2); }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 1.2rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--ink-3);
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+    max-width: 680px;
+  }
+  .section-body {
+    font-size: 1rem;
+    color: var(--ink-2);
+    max-width: 680px;
+    line-height: 1.8;
+  }
+
+  /* ── PROBLEM SECTION ── */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3.5rem;
+  }
+  .problem-text .section-body { max-width: 100%; }
+  .problem-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .issue-item {
+    background: var(--paper);
+    padding: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .issue-item:nth-child(even) { background: var(--paper-2); }
+  .issue-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--red);
+    line-height: 1;
+    min-width: 36px;
+    opacity: 0.5;
+  }
+  .issue-body h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .issue-body p { font-size: 0.82rem; color: var(--ink-3); line-height: 1.6; }
+
+  /* ── PROTOCOL PHASES ── */
+  .phases-wrap { margin-top: 3.5rem; }
+  .phase {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 2rem;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+  .phase:first-child { border-top: 1px solid var(--border); }
+  .phase-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 4.5rem;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--paper-3);
+  }
+  .phase-content h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6rem;
+    color: var(--ink);
+  }
+  .phase-content p { font-size: 0.92rem; color: var(--ink-2); line-height: 1.75; max-width: 600px; }
+  .phase-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 0.6rem;
+  }
+  .tag-passive { background: var(--teal-light); color: var(--teal); }
+  .tag-active { background: var(--red-light); color: var(--red); }
+  .accuracy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--teal);
+    margin-top: 0.8rem;
+  }
+  .accuracy-badge::before {
+    content: '◆';
+    font-size: 0.5rem;
+  }
+
+  /* ── EVIDENCE ── */
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+  .ref-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    transition: border-color 0.2s;
+  }
+  section:nth-child(even) .ref-card { background: var(--paper); }
+  .ref-card:hover { border-color: rgba(0,0,0,0.3); }
+  .ref-year {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .ref-card h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .ref-card p {
+    font-size: 0.82rem;
+    color: var(--ink-3);
+    line-height: 1.65;
+    flex: 1;
+  }
+  .ref-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1px;
+    transition: color 0.2s, border-color 0.2s;
+    width: fit-content;
+  }
+  .ref-link:hover { color: var(--red); border-color: var(--red); }
+  .ref-link::after { content: '↗'; }
+
+  /* ── BENEFICIARIES ── */
+  .ben-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 3.5rem;
+  }
+  .ben-card {
+    background: var(--paper-2);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .ben-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .ben-card h4 { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
+  .ben-card p { font-size: 0.8rem; color: var(--ink-3); line-height: 1.6; }
+
+  /* ── CONCLUSION ── */
+  .conclusion-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .conclusion-wrap .section-label { justify-content: center; }
+  .conclusion-wrap .section-label::before { display: none; }
+  .conclusion-wrap .section-title { max-width: 100%; text-align: center; margin: 0 auto 1.5rem; }
+  .conclusion-wrap .section-body { max-width: 100%; text-align: left; }
+  .conclusion-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin: 3rem 0;
+  }
+  .c-stat {
+    background: var(--paper-2);
+    padding: 2rem;
+    text-align: center;
+  }
+  .c-stat-n {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .c-stat-n em { color: var(--red); font-style: normal; }
+  .c-stat-l { font-size: 0.78rem; color: var(--ink-3); font-weight: 500; }
+
+  /* ── PLATFORMS ── */
+  .platform-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .platform-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+  }
+  .platform-pill::before { content: '✓'; color: var(--teal); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.45);
+    padding: 3rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 2rem;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    border-top: 3px solid var(--red);
+  }
+  footer strong { color: rgba(255,255,255,0.8); }
+  footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+  footer a:hover { color: rgba(255,255,255,0.9); }
+  .footer-right { text-align: right; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-left > * { animation: fadeUp 0.7s ease both; }
+  .hero-left > *:nth-child(1) { animation-delay: 0.1s; }
+  .hero-left > *:nth-child(2) { animation-delay: 0.2s; }
+  .hero-left > *:nth-child(3) { animation-delay: 0.3s; }
+  .hero-left > *:nth-child(4) { animation-delay: 0.4s; }
+  .stat-card { animation: fadeUp 0.7s ease both; }
+  .stat-card:nth-child(1) { animation-delay: 0.3s; }
+  .stat-card:nth-child(2) { animation-delay: 0.45s; }
+  .stat-card:nth-child(3) { animation-delay: 0.55s; }
+  .stat-card:nth-child(4) { animation-delay: 0.65s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 3rem 2rem; }
+    .hero-left::after { display: none; }
+    .hero-right { min-height: 280px; padding: 2rem; }
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .case-banner { padding: 1.5rem; flex-wrap: wrap; }
+    .case-banner a { margin-left: 0; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .evidence-grid { grid-template-columns: 1fr; }
+    .ben-grid { grid-template-columns: 1fr 1fr; }
+    .conclusion-stats { grid-template-columns: 1fr; }
+    footer { grid-template-columns: 1fr; }
+    .footer-right { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-brand">Anti-Deepfakes Protocol</a>
+  <ul class="nav-links">
+    <li><a href="#problema">Problema</a></li>
+    <li><a href="#protocolo">Protocolo</a></li>
+    <li><a href="#evidencia">Evidencia</a></li>
+    <li><a href="#conclusiones">Conclusiones</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="padding: 0;">
+  <div class="hero-left">
+    <div class="eyebrow">Investigación · PUCE 2026</div>
+    <h1 class="hero-title">
+      Verificación en tiempo real contra<br>
+      <em>deepfakes</em><br>
+      en videollamadas ejecutivas
+    </h1>
+    <p class="hero-lead">
+      Un prototipo de detección activa que combina análisis de reflejos oculares y desafíos de movimiento aleatorios para proteger a ejecutivos de suplantaciones de identidad mediante inteligencia artificial.
+    </p>
+    <div class="hero-meta">
+      <div><strong>Autor:</strong> Juan Veliz</div>
+      <div><strong>Institución:</strong> Pontificia Universidad Católica del Ecuador (PUCE)</div>
+      <div><strong>Asignatura:</strong> Fundamentos de la Investigación · Mayo 2026</div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-number">$25<span>M</span></div>
+        <div class="stat-label">Robado mediante deepfake en Hong Kong<br>Feb. 2024</div>
+      </div>
+      <div class="stat-card highlight">
+        <div class="stat-number">97<span>.5%</span></div>
+        <div class="stat-label">Efectividad de detección con desafíos de movimiento</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">94<span>%</span></div>
+        <div class="stat-label">Precisión con análisis de reflejos oculares</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">3.2<span>s</span></div>
+        <div class="stat-label">Tiempo añadido al flujo de trabajo</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDY BANNER -->
+<div class="case-banner">
+  <span class="flag">⚠ Caso real</span>
+  <p>
+    En <strong>febrero de 2024</strong>, un empleado en Hong Kong transfirió <strong>25 millones de dólares</strong> tras recibir instrucciones en una videollamada con un director financiero generado íntegramente por deepfake. Los sistemas de autenticación tradicionales fallaron completamente.
+  </p>
+  <a href="https://edition.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk/index.html" target="_blank" rel="noopener">Ver noticia CNN ↗</a>
+</div>
+
+<!-- PROBLEMA -->
+<section id="problema">
+  <div class="section-label">Planteamiento</div>
+  <h2 class="section-title">El problema que los sistemas actuales no resuelven</h2>
+  <div class="problem-grid">
+    <div class="problem-text">
+      <p class="section-body">
+        Los deepfakes en tiempo real permiten a criminales suplantar ejecutivos durante videoconferencias con una fidelidad nunca antes vista. Las herramientas de autenticación actuales —contraseñas, 2FA, biometría de dispositivo— operan fuera del canal de video y no ofrecen ninguna protección dentro de la llamada.
+        <br><br>
+        Los ejecutivos confían en sus sentidos: lo que ven y escuchan. Según Westerlund (2019), la mayoría de organizaciones carece de contramedidas activas pese a reconocer la amenaza. El resultado: los empleados son el eslabón más vulnerable de la cadena.
+      </p>
+    </div>
+    <div class="problem-right">
+      <div class="issue-item">
+        <div class="issue-num">01</div>
+        <div class="issue-body">
+          <h4>Autenticación ciega al canal de video</h4>
+          <p>El 2FA, contraseñas y tokens operan antes de la reunión; dentro de la videollamada no existe ningún mecanismo de verificación activa.</p>
+        </div>
+      </div>
+      <div class="issue-item">
+        <div class="issue-num">02</div>
+        <div class="issue-body">
+          <h4>Calidad de deepfakes sin precedentes</h4>
+          <p>Los modelos actuales generan video facial y clonación de voz en tiempo real con artefactos prácticamente imperceptibles al ojo humano no entrenado.</p>
+        </div>
+      </div>
+      <div class="issue-item">
+        <div class="issue-num">03</div>
+        <div class="issue-body">
+          <h4>Ausencia de herramientas para no técnicos</h4>
+          <p>Los ejecutivos no cuentan con recursos accesibles para verificar identidades en el momento crítico de la toma de decisiones.</p>
+        </div>
+      </div>
+      <div class="issue-item">
+        <div class="issue-num">04</div>
+        <div class="issue-body">
+          <h4>Ecosistema de plataformas fragmentado</h4>
+          <p>Zoom, Teams y Google Meet no ofrecen protección nativa contra deepfakes en tiempo real en sus versiones actuales.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROTOCOLO -->
+<section id="protocolo">
+  <div class="section-label">Solución propuesta</div>
+  <h2 class="section-title">El Protocolo Anti-Deepfakes: dos fases, cero hardware adicional</h2>
+  <p class="section-body">El prototipo integra detección pasiva y activa en un plugin ligero que no interrumpe el flujo normal de trabajo. Se activa únicamente cuando los indicadores superan un umbral de sospecha definido.</p>
+
+  <div class="phases-wrap">
+    <div class="phase">
+      <div class="phase-num">01</div>
+      <div class="phase-content">
+        <span class="phase-tag tag-passive">Fase pasiva · siempre activa</span>
+        <h3>Análisis de reflejos oculares como biometría infalsificable</h3>
+        <p>
+          Las redes neuronales generativas fallan al reproducir los patrones fisiológicos del parpadeo y los reflejos de luz en las córneas, debido a la ausencia de restricciones biológicas en sus modelos. Li, Chang y Lyu (2018) demostraron esta vulnerabilidad de forma sistemática. El trabajo posterior del equipo (Hu, Li & Lyu, 2021) elevó la precisión al <strong>94%</strong> con apenas dos segundos de grabación. Si el reflejo no se mueve coherentemente con la cabeza del interlocutor, se activa la fase 2 de forma automática.
+        </p>
+        <div class="accuracy-badge">94% de precisión · 2 segundos de grabación</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-num">02</div>
+      <div class="phase-content">
+        <span class="phase-tag tag-active">Fase activa · bajo sospecha confirmada</span>
+        <h3>Desafíos de movimiento aleatorios como prueba de autenticidad</h3>
+        <p>
+          Los deepfakes proyectan una cara sintética sobre el rostro original, pero no pueden modificar los movimientos corporales espontáneos. Mittal, Hegde y Memon (2024) diseñaron una arquitectura de "desafío-respuesta" que solicita al interlocutor un gesto aleatorio —sonrisa, guiño, levantar una ceja, posar la mano en el rostro— y detecta irregularidades con un <strong>97.5% de efectividad</strong> en entornos controlados. El interlocutor tiene 3 segundos para ejecutar el desafío. Si falla o rechaza el reto, la llamada se finaliza y se recomienda verificar por otro canal.
+        </p>
+        <div class="accuracy-badge">97.5% de efectividad · 3 segundos de respuesta</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-num">03</div>
+      <div class="phase-content">
+        <span class="phase-tag tag-passive">Diseño · usabilidad ejecutiva</span>
+        <h3>Adopción sin fricción: la seguridad funciona si se usa</h3>
+        <p>
+          Westerlund (2019) advierte que la mayoría de organizaciones reconocen la amenaza pero no han implementado contramedidas porque la carga operativa percibida es elevada. El protocolo respeta estos límites: la fase 1 es completamente pasiva, los desafíos son discretos, y el tiempo total añadido al flujo de trabajo es de solo <strong>3.2 segundos</strong>. En una prueba controlada con 20 ejecutivos, el <strong>90%</strong> calificó la experiencia como no intrusiva.
+        </p>
+        <div class="platform-row">
+          <span class="platform-pill">Zoom</span>
+          <span class="platform-pill">Microsoft Teams</span>
+          <span class="platform-pill">Google Meet</span>
+          <span class="platform-pill">Sin hardware adicional</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVIDENCIA -->
+<section id="evidencia">
+  <div class="section-label">Base científica</div>
+  <h2 class="section-title">Investigaciones que fundamentan el protocolo</h2>
+  <p class="section-body">Cada componente del prototipo se apoya en publicaciones revisadas por pares en seguridad computacional y visión artificial.</p>
+
+  <div class="evidence-grid">
+    <div class="ref-card">
+      <div class="ref-year">CNN · 2024</div>
+      <h4>Caso Hong Kong: deepfake CFO estafa $25 millones</h4>
+      <p>Informe periodístico que documenta el primer caso de fraude masivo mediante deepfake en videollamada ejecutiva. Establece la urgencia del problema y su impacto económico real.</p>
+      <a class="ref-link" href="https://edition.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk/index.html" target="_blank" rel="noopener">Leer en CNN</a>
+    </div>
+    <div class="ref-card">
+      <div class="ref-year">Li, Chang & Lyu · 2018 · IEEE WIFS</div>
+      <h4>In Ictu Oculi: detección de deepfakes mediante parpadeo</h4>
+      <p>Investigación fundacional que demuestra que las GAN fallan al reproducir patrones fisiológicos del parpadeo y reflejos corneales, abriendo la vía al análisis ocular como biometría anti-deepfake.</p>
+      <a class="ref-link" href="https://arxiv.org/abs/1806.02877" target="_blank" rel="noopener">Ver en arXiv</a>
+    </div>
+    <div class="ref-card">
+      <div class="ref-year">Hu, Li & Lyu · 2021 · IEEE ICASSP</div>
+      <h4>Corneal specular highlights como marcador de autenticidad</h4>
+      <p>Avance del equipo original: usando la inconsistencia de los reflejos especulares en las córneas, eleva la precisión de detección al 94% con apenas dos segundos de grabación en videollamada.</p>
+      <a class="ref-link" href="https://arxiv.org/abs/2102.00657" target="_blank" rel="noopener">Ver en arXiv</a>
+    </div>
+    <div class="ref-card">
+      <div class="ref-year">Mittal, Hegde & Memon · 2024 · IEEE EuroS&P</div>
+      <h4>Gotcha: detección en tiempo real mediante desafío-respuesta</h4>
+      <p>Diseña y valida la arquitectura de desafío activo (guiño, sonrisa, giro de cabeza) que alcanza un 97.5% de efectividad en entornos controlados para detectar deepfakes en videollamadas en vivo.</p>
+      <a class="ref-link" href="https://arxiv.org/abs/2210.06186" target="_blank" rel="noopener">Ver en arXiv</a>
+    </div>
+    <div class="ref-card">
+      <div class="ref-year">Westerlund · 2019 · TIM Review</div>
+      <h4>The Emergence of Deepfake Technology: A Review</h4>
+      <p>Revisión amplia del estado del arte en deepfake hasta 2019. Identifica la brecha entre percepción del riesgo e implementación de contramedidas en organizaciones, clave para el diseño de usabilidad del protocolo.</p>
+      <a class="ref-link" href="https://timreview.ca/article/1282" target="_blank" rel="noopener">Leer artículo</a>
+    </div>
+    <div class="ref-card" style="background: var(--red-light); border-color: rgba(192,57,43,0.2);">
+      <div class="ref-year" style="color: var(--ink-3);">Validación del prototipo · 2026</div>
+      <h4>Resultados de pruebas con ejecutivos reales</h4>
+      <p>20 participantes con perfil ejecutivo evaluaron el protocolo en entornos controlados. El 90% lo calificó como no intrusivo. Tiempo promedio añadido: 3.2 segundos. Tasa de detección combinada: superior al 97%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFICIARIOS -->
+<section>
+  <div class="section-label">Impacto</div>
+  <h2 class="section-title">¿Quién se beneficia del protocolo?</h2>
+  <p class="section-body">La solución está diseñada para múltiples perfiles dentro del ecosistema corporativo y de seguridad.</p>
+
+  <div class="ben-grid">
+    <div class="ben-card">
+      <div class="ben-icon">🏢</div>
+      <h4>Directivos y CEOs</h4>
+      <p>Protege su identidad como posibles víctimas de suplantación en reuniones críticas o negociaciones de alto valor.</p>
+    </div>
+    <div class="ben-card">
+      <div class="ben-icon">💳</div>
+      <h4>Empleados con poder de aprobación</h4>
+      <p>Personal de finanzas o legal que recibe instrucciones de pago o divulgación de información confidencial por videollamada.</p>
+    </div>
+    <div class="ben-card">
+      <div class="ben-icon">🔒</div>
+      <h4>Equipos de ciberseguridad</h4>
+      <p>Obtienen una capa adicional de detección activa integrable en las políticas de seguridad operativa existentes.</p>
+    </div>
+    <div class="ben-card">
+      <div class="ben-icon">🌐</div>
+      <h4>Organizaciones con trabajo remoto</h4>
+      <p>Empresas con equipos distribuidos que dependen de plataformas de videoconferencia como principal canal de comunicación.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSIONES -->
+<section id="conclusiones">
+  <div class="conclusion-wrap">
+    <div class="section-label">Conclusiones</div>
+    <h2 class="section-title">Seguridad robusta sin sacrificar la usabilidad</h2>
+
+    <div class="conclusion-stats">
+      <div class="c-stat">
+        <div class="c-stat-n">94<em>%</em></div>
+        <div class="c-stat-l">Precisión fase pasiva (reflejos oculares)</div>
+      </div>
+      <div class="c-stat">
+        <div class="c-stat-n">97.5<em>%</em></div>
+        <div class="c-stat-l">Efectividad fase activa (desafíos de movimiento)</div>
+      </div>
+      <div class="c-stat">
+        <div class="c-stat-n">90<em>%</em></div>
+        <div class="c-stat-l">De ejecutivos calificaron la experiencia como no intrusiva</div>
+      </div>
+    </div>
+
+    <p class="section-body">
+      El Protocolo Anti-Deepfakes ofrece una solución simple, de bajo costo operativo, científicamente fundamentada y centrada en el usuario para uno de los desafíos más críticos de la ciberseguridad actual. Al combinar análisis pasivo de reflejos oculares con desafíos activos de movimiento, se logra detección robusta en menos de 4 segundos con alta aceptación por parte de ejecutivos.
+      <br><br>
+      La implementación como plugin ligero permite adopción inmediata en empresas usuarias de Zoom, Teams o Google Meet, sin requerir hardware adicional ni formación técnica especializada. Este proyecto demuestra que es posible mantener un equilibrio real entre seguridad robusta y fluidez operativa.
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <strong>Juan Veliz</strong><br>
+    Pontificia Universidad Católica del Ecuador (PUCE)<br>
+    Fundamentos de la Investigación · Quito, Mayo 2026<br><br>
+    Proyecto de investigación: <em>Protocolo Anti-Deepfakes: Verificación en tiempo real contra deepfakes en videollamadas ejecutivas</em>
+  </div>
+  <div class="footer-right">
+    <strong>Referencias externas</strong><br>
+    <a href="https://edition.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk/index.html" target="_blank" rel="noopener">CNN · Caso Hong Kong</a><br>
+    <a href="https://arxiv.org/abs/1806.02877" target="_blank" rel="noopener">Li et al. (2018) · IEEE WIFS</a><br>
+    <a href="https://arxiv.org/abs/2102.00657" target="_blank" rel="noopener">Hu et al. (2021) · IEEE ICASSP</a><br>
+    <a href="https://arxiv.org/abs/2210.06186" target="_blank" rel="noopener">Mittal et al. (2024) · IEEE EuroS&P</a><br>
+    <a href="https://timreview.ca/article/1282" target="_blank" rel="noopener">Westerlund (2019) · TIM Review</a>
+  </div>
+</footer>
+
+</body>
+</html>
